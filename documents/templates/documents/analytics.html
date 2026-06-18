@@ -1,0 +1,75 @@
+{% extends "documents/base.html" %}
+{% block title %}Analytics Admin {% endblock %}
+{% block content %}
+  <h1>Logs e feedback</h1>
+
+  <div class="cards">
+    <div class="card"><div class="label">Interações</div><div class="value">{{ resumo.total }}</div></div>
+    <div class="card"><div class="label">Feedback positivo</div><div class="value">{{ resumo.positivos }}</div></div>
+    <div class="card"><div class="label">Feedback negativo</div><div class="value">{{ resumo.negativos }}</div></div>
+    <div class="card"><div class="label">Satisfação</div><div class="value">{% if resumo.satisfacao is not None %}{{ resumo.satisfacao }}%{% else %}—{% endif %}</div></div>
+  </div>
+
+  <form method="get" class="filters">
+    <div>
+      <label>Usuário</label>
+      <input type="text" name="usuario_id" value="{{ filtros.usuario_id }}">
+    </div>
+    <div>
+      <label>Tipo</label>
+      <select name="tipo_interacao">
+        <option value="">Todos</option>
+        {% for code, label in tipos %}
+          <option value="{{ code }}" {% if filtros.tipo_interacao == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Feedback</label>
+      <select name="feedback_usuario">
+        <option value="">Todos</option>
+        {% for code, label in feedbacks %}
+          <option value="{{ code }}" {% if filtros.feedback_usuario == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>De</label>
+      <input type="date" name="data_inicio" value="{{ filtros.data_inicio }}">
+    </div>
+    <div>
+      <label>Até</label>
+      <input type="date" name="data_fim" value="{{ filtros.data_fim }}">
+    </div>
+    <div style="grid-column: span 5; display:flex; gap:8px;">
+      <button type="submit" class="button">Filtrar</button>
+      <a href="{% url 'analytics' %}" class="button secondary">Limpar</a>
+      <a href="{% url 'exportar_logs' %}?{{ request.GET.urlencode }}" class="button secondary">Exportar CSV</a>
+    </div>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Quando</th>
+        <th>Usuário</th>
+        <th>Tipo</th>
+        <th>Feedback</th>
+        <th>Dados</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+        <tr>
+          <td>{{ log.timestamp|date:"d/m/Y H:i:s" }}</td>
+          <td>{{ log.usuario_id }}</td>
+          <td>{{ log.get_tipo_interacao_display }}</td>
+          <td>{{ log.get_feedback_usuario_display|default:"—" }}</td>
+          <td><code style="font-size:12px;">{{ log.dados_relevantes|truncatechars:120 }}</code></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" style="text-align:center;color:#6b7280;">Nenhum log encontrado.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

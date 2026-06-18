@@ -1,0 +1,11 @@
+{% extends "documents/base.html" %}
+{% block title %}Remover documento{% endblock %}
+{% block content %}
+  <h1>Remover documento</h1>
+  <p>Tem certeza que deseja remover <strong>{{ documento.nome_original }}</strong>? Esta ação também removerá o documento do índice vetorial.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="button danger">Remover</button>
+    <a href="{% url 'dashboard' %}" class="button secondary">Cancelar</a>
+  </form>
+{% endblock %}

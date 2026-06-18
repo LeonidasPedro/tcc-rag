@@ -1,0 +1,21 @@
+{% extends "documents/base.html" %}
+{% block title %}Login {% endblock %}
+{% block content %}
+  <h1>Acesso administrativo</h1>
+  <form method="post" style="max-width:360px;background:#fff;padding:24px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.06);">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <ul class="messages"><li class="error">Usuário ou senha inválidos.</li></ul>
+    {% endif %}
+    <p>
+      <label for="id_username">Usuário</label>
+      <input type="text" name="username" id="id_username" required>
+    </p>
+    <p>
+      <label for="id_password">Senha</label>
+      <input type="password" name="password" id="id_password" required>
+    </p>
+    <button type="submit" class="button">Entrar</button>
+    <input type="hidden" name="next" value="{{ next }}">
+  </form>
+{% endblock %}
