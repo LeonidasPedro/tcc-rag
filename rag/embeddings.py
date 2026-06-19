@@ -1,4 +1,4 @@
-"""Gerenciamento do índice vetorial FAISS utilizado pelo pipeline RAG."""
+"""Gerenciador do índice FAISS."""
 from __future__ import annotations
 
 import logging
@@ -20,12 +20,7 @@ TOP_K_PADRAO = 4
 
 
 class VectorStoreManager:
-    """Encapsula o ciclo de vida do índice FAISS em disco.
-
-    Mantém um único índice compartilhado entre todos os documentos, usando o
-    metadado ``doc_id`` para permitir remoção seletiva. O índice é persistido
-    em ``settings.FAISS_INDEX_DIR`` e carregado automaticamente na inicialização.
-    """
+    """Lê, salva e busca no índice FAISS."""
 
     _lock = threading.Lock()
     _instancia: "VectorStoreManager | None" = None
@@ -37,20 +32,14 @@ class VectorStoreManager:
         self._mtime_carregado: float = 0.0
         self._store: FAISS | None = self._carregar_se_existir()
 
-    # ------------------------------------------------------------------
-    # Acesso singleton
-    # ------------------------------------------------------------------
     @classmethod
     def instancia(cls) -> "VectorStoreManager":
-        """Retorna uma instância única (singleton) do gerenciador."""
+        """Singleton."""
         with cls._lock:
             if cls._instancia is None:
                 cls._instancia = cls()
             return cls._instancia
 
-    # ------------------------------------------------------------------
-    # Persistência
-    # ------------------------------------------------------------------
     def _caminho_arquivo_indice(self) -> Path:
         return self.diretorio_indice / f"{NOME_INDICE}.faiss"
 
@@ -81,11 +70,7 @@ class VectorStoreManager:
             self._mtime_carregado = arquivo.stat().st_mtime
 
     def _recarregar_se_disco_mudou(self) -> None:
-        """Recarrega o índice em memória se o arquivo no disco foi atualizado.
-
-        Permite que processos distintos (ex.: bot do Telegram e web admin)
-        permaneçam sincronizados sem necessidade de reinicialização manual.
-        """
+        """Recarrega se o arquivo mudou no disco."""
         arquivo = self._caminho_arquivo_indice()
         if not arquivo.exists():
             if self._store is not None:
@@ -117,14 +102,8 @@ class VectorStoreManager:
             except Exception:
                 logger.exception("Falha ao recarregar índice FAISS atualizado.")
 
-    # ------------------------------------------------------------------
-    # Operações públicas
-    # ------------------------------------------------------------------
     def indexar_documento(self, doc_id: str, chunks: Iterable[Document]) -> int:
-        """Indexa os chunks de um documento, associando o ``doc_id`` aos metadados.
-
-        Retorna a quantidade de chunks indexados.
-        """
+        """Adiciona chunks no índice. Retorna quantos foram."""
         chunks_lista = list(chunks)
         if not chunks_lista:
             return 0
@@ -147,7 +126,7 @@ class VectorStoreManager:
     def buscar_chunks_similares(
         self, consulta: str, top_k: int = TOP_K_PADRAO
     ) -> list[ChunkInfo]:
-        """Busca os chunks mais similares à consulta textual fornecida."""
+        """Busca chunks parecidos com a consulta."""
         self._recarregar_se_disco_mudou()
         if self._store is None:
             return []
@@ -168,7 +147,7 @@ class VectorStoreManager:
         return chunks
 
     def remover_index_documento(self, doc_id: str) -> int:
-        """Remove todos os chunks associados a um ``doc_id`` do índice."""
+        """Remove chunks de um documento do índice."""
         if self._store is None:
             return 0
 

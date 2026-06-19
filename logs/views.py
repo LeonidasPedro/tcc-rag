@@ -1,4 +1,4 @@
-"""Views do painel analítico de logs e feedbacks."""
+"""Views de logs."""
 from __future__ import annotations
 
 import csv

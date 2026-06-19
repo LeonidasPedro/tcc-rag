@@ -1,8 +1,4 @@
-"""Views administrativas do módulo de documentos.
-
-Mantidas finas: nenhum trabalho de negócio é feito aqui — toda lógica é
-delegada para ``RepositorioDocumentos`` e demais serviços.
-"""
+"""Views de documentos."""
 from __future__ import annotations
 
 from django.contrib import messages
@@ -116,7 +112,7 @@ def editar(request: HttpRequest, doc_id: str) -> HttpResponse:
 
 
 def _registrar_log_admin(request: HttpRequest, tipo: str, dados: str) -> None:
-    """Registra ação administrativa via LogManager (importação tardia)."""
+    """Loga ação de admin."""
     from logs.models import LogManager
 
     LogManager.registrar_entrada_log(

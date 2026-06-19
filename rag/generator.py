@@ -1,4 +1,4 @@
-"""Gerador de respostas baseado no LLM da OpenAI."""
+"""Gerador de respostas com LLM."""
 from __future__ import annotations
 
 import logging
@@ -18,7 +18,7 @@ TEMPERATURA_PADRAO = 0.0
 
 
 class GeradorLLM:
-    """Gera respostas contextuais a partir de chunks recuperados."""
+    """Monta resposta usando chunks como contexto."""
 
     def __init__(
         self,
@@ -35,7 +35,7 @@ class GeradorLLM:
     def gerar_resposta(
         self, chunks: Iterable[ChunkInfo], pergunta: str
     ) -> RespostaLLM:
-        """Gera uma ``RespostaLLM`` usando os chunks fornecidos como contexto."""
+        """Gera resposta a partir dos chunks."""
         chunks_lista = list(chunks)
 
         if not chunks_lista:

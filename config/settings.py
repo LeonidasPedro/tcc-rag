@@ -1,4 +1,4 @@
-"""Configurações do projeto Django do sistema RAG."""
+"""Settings do projeto."""
 from pathlib import Path
 
 import environ
@@ -63,7 +63,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Banco de dados: usa DATABASE_URL se definido, senão SQLite para desenvolvimento.
+# banco: DATABASE_URL ou SQLite
 if env("DATABASE_URL", default=""):
     DATABASES = {"default": env.db("DATABASE_URL")}
 else:
@@ -97,7 +97,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 
-# Segredos e configuração da integração RAG.
+# config do RAG
 OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
 FAISS_INDEX_DIR = BASE_DIR / env("FAISS_INDEX_DIR", default="media/faiss_index")

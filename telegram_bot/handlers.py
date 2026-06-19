@@ -1,9 +1,4 @@
-"""Handlers do bot do Telegram.
-
-As funções aqui são finas: parseiam o ``Update``, delegam para a camada de
-serviço (``ControladorConsulta``) e formatam a resposta. Toda a lógica de
-domínio vive em ``rag/`` e ``logs/``.
-"""
+"""Handlers do bot do Telegram."""
 from __future__ import annotations
 
 import logging
@@ -28,7 +23,7 @@ CALLBACK_PREFIXO = "fb"
 
 
 def _controlador() -> ControladorConsulta:
-    """Cria o controlador sob demanda (importação tardia evita ciclos)."""
+    """Cria controlador (import tardio)."""
     return ControladorConsulta()
 
 
@@ -50,12 +45,12 @@ def _teclado_feedback(interacao_id: str) -> InlineKeyboardMarkup:
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handler para o comando ``/start``."""
+    """Comando /start."""
     await update.message.reply_text(MENSAGEM_BOAS_VINDAS)
 
 
 async def mensagem(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handler para mensagens de texto enviadas ao bot."""
+    """Recebe mensagem de texto."""
     if update.message is None or update.message.text is None:
         return
 
@@ -85,7 +80,7 @@ async def mensagem(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def feedback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handler para os botões inline de feedback."""
+    """Callback dos botões de feedback."""
     query = update.callback_query
     if query is None or not query.data:
         return

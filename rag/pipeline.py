@@ -1,4 +1,4 @@
-"""Orquestrador do pipeline RAG — entrada única para consultas dos usuários."""
+"""Pipeline RAG principal."""
 from __future__ import annotations
 
 import logging
@@ -18,7 +18,7 @@ CABECALHO_FONTES = "Fontes consultadas:"
 
 
 class ControladorConsulta:
-    """Orquestra a recuperação, geração e registro de interações do usuário."""
+    """Recebe pergunta, busca chunks, gera resposta e loga tudo."""
 
     def __init__(
         self,
@@ -28,11 +28,7 @@ class ControladorConsulta:
         self._recuperador = recuperador or Recuperador()
         self._gerador = gerador or GeradorLLM()
 
-    # ------------------------------------------------------------------
-    # Consulta principal
-    # ------------------------------------------------------------------
     def processar_mensagem(self, usuario_id: str, mensagem: str) -> str:
-        """Processa uma mensagem do usuário e devolve a resposta formatada."""
         interacao_id = LogManager.gerar_interacao_id()
         sessao = self._obter_ou_criar_sessao(usuario_id)
 
@@ -68,13 +64,9 @@ class ControladorConsulta:
         self._atualizar_sessao(sessao, interacao_id, mensagem, texto_formatado)
         return texto_formatado
 
-    # ------------------------------------------------------------------
-    # Feedback
-    # ------------------------------------------------------------------
     def processar_feedback(
         self, usuario_id: str, interacao_id: str, feedback: str
     ) -> None:
-        """Registra o feedback do usuário para uma interação específica."""
         LogManager.atualizar_feedback(interacao_id, feedback)
         LogManager.registrar_entrada_log(
             usuario_id=usuario_id,
@@ -84,13 +76,9 @@ class ControladorConsulta:
             feedback_usuario=feedback,
         )
 
-    # ------------------------------------------------------------------
-    # Comandos administrativos
-    # ------------------------------------------------------------------
     def processar_comando_admin(
         self, comando: str, params: dict[str, Any] | None = None
     ) -> str:
-        """Ponto de entrada para comandos administrativos originados do bot/web."""
         LogManager.registrar_entrada_log(
             usuario_id=(params or {}).get("usuario_id", "admin"),
             tipo_interacao=LogEntry.TipoInteracao.ADMIN,
@@ -99,9 +87,6 @@ class ControladorConsulta:
         )
         return f"Comando '{comando}' recebido."
 
-    # ------------------------------------------------------------------
-    # Helpers privados
-    # ------------------------------------------------------------------
     @staticmethod
     def _obter_ou_criar_sessao(usuario_id: str) -> Sessao:
         sessao, _ = Sessao.objects.get_or_create(usuario_id=usuario_id)

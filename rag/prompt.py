@@ -1,4 +1,4 @@
-"""Template de prompt utilizado pelo GeradorLLM."""
+"""Prompt do LLM."""
 from langchain_core.prompts import ChatPromptTemplate
 
 MENSAGEM_FORA_DO_CONTEXTO = (

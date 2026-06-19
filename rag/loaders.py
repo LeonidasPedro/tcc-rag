@@ -1,4 +1,4 @@
-"""Carregadores de documentos e divisão em chunks para o pipeline RAG."""
+"""Carrega e divide documentos em chunks."""
 from pathlib import Path
 
 from langchain_community.document_loaders import (
@@ -15,7 +15,7 @@ SEPARADORES = ["\n\n", "\n", ".", " "]
 
 
 def _criar_splitter() -> RecursiveCharacterTextSplitter:
-    """Cria o divisor de texto com os parâmetros padrão do projeto."""
+    """Cria splitter padrão."""
     return RecursiveCharacterTextSplitter(
         chunk_size=CHUNK_SIZE,
         chunk_overlap=CHUNK_OVERLAP,
@@ -24,7 +24,7 @@ def _criar_splitter() -> RecursiveCharacterTextSplitter:
 
 
 def _selecionar_loader(caminho: Path):
-    """Seleciona o loader apropriado com base na extensão do arquivo."""
+    """Escolhe loader pela extensão."""
     sufixo = caminho.suffix.lower()
     if sufixo == ".pdf":
         return PyPDFLoader(str(caminho))
@@ -36,7 +36,7 @@ def _selecionar_loader(caminho: Path):
 
 
 def carregar_e_dividir(caminho_arquivo: str | Path) -> list[Document]:
-    """Carrega um arquivo e o divide em chunks prontos para indexação."""
+    """Carrega arquivo e retorna lista de chunks."""
     caminho = Path(caminho_arquivo)
     loader = _selecionar_loader(caminho)
     documentos = loader.load()

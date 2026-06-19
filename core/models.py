@@ -1,11 +1,11 @@
-"""Modelos de domínio compartilhados pelo sistema RAG."""
+"""Models do projeto."""
 import uuid
 
 from django.db import models
 
 
 class Documento(models.Model):
-    """Representa um documento carregado na base de conhecimento."""
+    """Documento da base de conhecimento."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     nome_original = models.CharField(max_length=255)
@@ -24,7 +24,7 @@ class Documento(models.Model):
 
 
 class Sessao(models.Model):
-    """Sessão de conversação associada a um usuário do Telegram."""
+    """Sessão de conversa do usuário."""
 
     usuario_id = models.CharField(max_length=64, db_index=True)
     historico_conversa = models.JSONField(default=list, blank=True)
@@ -42,7 +42,7 @@ class Sessao(models.Model):
 
 
 class LogEntry(models.Model):
-    """Registro de auditoria de interações e ações administrativas."""
+    """Log de interação."""
 
     class TipoInteracao(models.TextChoices):
         CONSULTA = "consulta", "Consulta"

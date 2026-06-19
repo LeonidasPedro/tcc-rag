@@ -1,4 +1,4 @@
-"""Componente responsável por recuperar documentos relevantes para uma consulta."""
+"""Recuperador de documentos."""
 from __future__ import annotations
 
 import logging
@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 class Recuperador:
-    """Orquestra a recuperação de documentos relevantes a partir de uma consulta."""
+    """Busca documentos relevantes no FAISS."""
 
     def __init__(self, vector_store: VectorStoreManager | None = None) -> None:
         self._vector_store = vector_store or VectorStoreManager.instancia()
@@ -20,17 +20,14 @@ class Recuperador:
     def consultar_documentos(
         self, consulta: str, top_k: int = TOP_K_PADRAO
     ) -> list[Documento]:
-        """Retorna os ``Documento`` distintos cujos chunks são mais similares.
 
-        A ordem preserva o ranking de similaridade (primeiro chunk mais similar).
-        """
         chunks = self._vector_store.buscar_chunks_similares(consulta, top_k=top_k)
         return self._agrupar_por_documento(chunks)
 
     def consultar_chunks(
         self, consulta: str, top_k: int = TOP_K_PADRAO
     ) -> list[ChunkInfo]:
-        """Variante que retorna diretamente os chunks (útil para o gerador)."""
+        """Retorna chunks direto."""
         return self._vector_store.buscar_chunks_similares(consulta, top_k=top_k)
 
     @staticmethod

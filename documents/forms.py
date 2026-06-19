@@ -1,4 +1,4 @@
-"""Formulários do módulo de documentos."""
+"""Forms de documentos."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -15,7 +15,7 @@ TIPOS_CONTEUDO_PADRAO = {
 
 
 class UploadDocumentoForm(forms.Form):
-    """Formulário para upload de novos documentos da base de conhecimento."""
+    """Form de upload."""
 
     nome_original = forms.CharField(
         label="Nome do documento",
@@ -51,7 +51,7 @@ class UploadDocumentoForm(forms.Form):
         return arquivo
 
     def metadados_extraidos(self) -> dict:
-        """Devolve um dicionário de metadados a partir dos campos opcionais."""
+        """Monta dict de metadados."""
         tags_raw = self.cleaned_data.get("tags") or ""
         tags = [t.strip() for t in tags_raw.split(",") if t.strip()]
         metadados = {}
@@ -67,7 +67,7 @@ class UploadDocumentoForm(forms.Form):
 
 
 class EditarDocumentoForm(forms.Form):
-    """Formulário para edição rápida de metadados do documento."""
+    """Form de edição."""
 
     nome_original = forms.CharField(label="Nome do documento", max_length=255)
     tags = forms.CharField(label="Tags", required=False)
